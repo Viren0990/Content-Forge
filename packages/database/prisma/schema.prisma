@@ -1,0 +1,59 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  
+}
+
+model User {
+  id                 String   @id @default(cuid())
+  email              String   @unique
+  password           String
+  name               String
+  createdAt          DateTime @default(now())
+  
+  uploadCount        Int      @default(0)
+  lastUploadDate     DateTime @default(now())
+
+  hashedRefreshToken String?
+  
+  jobs               VideoJob[]
+}
+
+model VideoJob {
+  id            String   @id @default(cuid())
+  user          User     @relation(fields: [userId], references: [id])
+  userId        String
+// File Info
+  originalName String
+  s3Key        String   // The path in the S3 bucket
+  s3Url        String?  // The presigned URL (optional)
+  
+  // Status Tracking
+  status    JobStatus @default(PENDING)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  // AI Results (Stored as simple text for now)
+  transcript     String?  @db.Text
+  blogPost       String?  @db.Text
+  twitterThread  String?  @db.Text
+  linkedInPost   String?  @db.Text
+}
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}

@@ -1,0 +1,20 @@
+{
+ "name": "@repo/database",
+ "version": "0.0.0",
+ "main": "./dist/index.js",
+ "types": "./dist/index.d.ts",
+ "scripts": {
+  "build": "tsc",
+  "db:generate": "prisma generate",
+  "db:push": "prisma db push"
+ },
+ "keywords": [],
+ "author": "",
+ "license": "ISC",
+ "type": "commonjs",
+ "devDependencies": {
+  "@prisma/client": "^5.22.0",
+  "@types/node": "^22.19.3",
+  "prisma": "^5.22.0"
+ }
+}
