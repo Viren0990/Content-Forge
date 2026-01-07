@@ -1,135 +1,177 @@
-# Turborepo starter
+# Content Forge ⚒️
 
-This Turborepo starter is maintained by the Turborepo core team.
+> *Automated AI Video Repurposing Platform*
 
-## Using this example
+*Content Forge* is a production-grade, event-driven platform that automatically transforms raw video footage into polished social media content (LinkedIn posts, Twitter threads, and Blogs).
 
-Run the following command:
+Built with a focus on *scalability* and *resilience*, it features a microservices architecture that handles large file uploads (1GB+) and heavy AI processing without blocking the main application.
 
-```sh
-npx create-turbo@latest
-```
+---
 
-## What's inside?
+## 🏗️ System Architecture
 
-This Turborepo includes the following packages/apps:
+The system uses a *Microservices Architecture* with an Event Bus to decouple the API Gateway from the heavy AI processing worker.
 
-### Apps and Packages
+### Key Workflows
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+1. *Ingestion (Presigned URLs):*
+* The API generates a secure, temporary S3 signature.
+* The Frontend uploads *directly to MinIO/S3*, bypassing the API server to prevent Node.js event loop blocking.
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
 
-### Utilities
+2. *Event Bus (RabbitMQ):*
+* Once uploaded, the API pushes a job to RabbitMQ.
+* This ensures the API remains responsive even if 1000 users upload simultaneously.
 
-This Turborepo has some additional tools already setup for you:
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+3. *Processing (Worker Service):*
+* A dedicated NestJS Microservice consumes jobs one by one (prefetch: 1).
+* It handles downloading, audio extraction (ffmpeg), transcription (Deepgram), and content generation (DeepSeek/OpenAI).
 
-### Build
 
-To build all apps and packages, run the following command:
+4. *Resilience (Self-Healing):*
+* The worker includes a "Zombie Job Sweeper" that detects and fixes jobs that crashed mid-process.
 
-```
-cd my-turborepo
 
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
-```
+---
 
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+## 🚀 Tech Stack
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
+### Frontend (apps/frontend)
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+* *Framework:* Next.js 15 (App Router)
+* *Styling:* Tailwind CSS + Lucide Icons
+* *State:* React Server Actions + Optimistic Updates
+* *Security:* HTTP-Only Cookies (No LocalStorage tokens)
 
-### Develop
+### Backend (apps/api)
 
-To develop all apps and packages, run the following command:
+* *Framework:* NestJS (Monolith Gateway)
+* *Database:* PostgreSQL (via Prisma ORM)
+* *Queue:* RabbitMQ (Message Broker)
+* *Auth:* JWT + Passport Strategy
 
-```
-cd my-turborepo
+### Worker (apps/worker)
 
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
+* *Type:* NestJS Microservice
+* *AI Audio:* Deepgram Nova-2 (Streaming)
+* *AI Text:* DeepSeek V3 / OpenAI GPT-4
+* *Processing:* Fluent-FFmpeg
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
-```
+### Infrastructure
 
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+* *Containerization:* Docker & Docker Compose
+* *Storage:* MinIO (S3 Compatible Object Storage)
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
+---
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+## ✨ Key Features
 
-### Remote Caching
+* *🔒 Enterprise-Grade Auth:* Secure HTTP-Only cookie management with automatic token refreshing via Middleware.
+* *⚡ Direct S3 Uploads:* Capable of handling *1GB+ video files* without stressing the backend server.
+* *🛡️ Resilient Workers:*
+* *Prefetch Count:* Prevents worker overload by processing 1 job at a time.
+* *Ack Strategy:* Manual acknowledgement ensures no data loss on crashes.
+* *Timeout Protection:* Uses Promise.race to kill hung AI processes.
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+* *🧹 Auto-Cleanup:* Automatically removes temp files and raw S3 uploads after processing to save storage costs.
+* *📊 Real-Time Status:* Polling mechanism with back-off strategy to update the UI from Uploading -> Processing -> Completed.
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
+---
 
-```
-cd my-turborepo
+## 🛠️ Getting Started
 
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
+### Prerequisites
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
-```
+* Docker & Docker Compose
+* Node.js 18+ (for local dev)
+* pnpm (recommended)
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+### 1. Environment Setup
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+Create a .env file in the root directory (or separate .env files for each app if preferred):
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
+bash
+# Database
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/content-forge"
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
-```
+# RabbitMQ
+RABBITMQ_URL="amqp://admin:admin@localhost:5672"
 
-## Useful Links
+# JWT
+JWT_SECRET="super_secret_key"
 
-Learn more about the power of Turborepo:
+# AWS / MinIO
+AWS_REGION="us-east-1"
+AWS_ENDPOINT="http://localhost:9000"
+AWS_ACCESS_KEY_ID="minioadmin"
+AWS_SECRET_ACCESS_KEY="minioadmin"
+AWS_BUCKET_NAME="content-forge-bucket"
 
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+# AI Keys
+DEEPGRAM_API_KEY="your_deepgram_key"
+OPENAI_API_KEY="your_openai_or_deepseek_key"
+
+
+
+### 2. Start Infrastructure
+
+Spin up RabbitMQ, and MinIO.
+
+bash
+docker-compose up -d
+
+
+
+### 3. Initialize Database
+
+Run migrations to set up the Prisma schema.
+
+bash
+cd apps/api
+npx prisma migrate dev --name init
+
+
+
+### 4. Run the Stack
+
+You can run all services via TurboRepo (if configured) or separate terminals:
+
+*Terminal 1 (API Gateway):*
+
+bash
+cd apps/api
+npm start:dev
+
+
+
+*Terminal 2 (Worker Service):*
+
+bash
+cd apps/worker
+npm start:dev
+
+
+
+*Terminal 3 (Frontend):*
+
+bash
+cd apps/frontend
+npm dev
+
+
+
+---
+
+## 🧪 Architecture Decisions (Why I built it this way)
+
+*Why not just upload to the API?*
+Streaming a 1GB file through a Node.js server consumes massive amounts of RAM and blocks the single thread. Using *Presigned URLs* offloads this network strain directly to the Storage Service (MinIO/S3), allowing the API to remain lightweight.
+
+*Why RabbitMQ?*
+HTTP requests are synchronous. If the AI takes 60 seconds to process a video, an HTTP request would time out. A message queue allows the user to get an immediate "Received" response, while the heavy lifting happens asynchronously in the background.
+
+*Why Deepgram?*
+Deepgram offers streaming transcription, which allows us to pipe the S3 audio stream directly to their API without loading the entire audio file into the Worker's memory.
