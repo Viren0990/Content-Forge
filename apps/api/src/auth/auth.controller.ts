@@ -62,7 +62,7 @@ export class AuthController {
     @UseGuards(AuthGuard('jwt')) 
     @HttpCode(HttpStatus.OK)
     async logout(@Req() req) {
-        const userId = req.user['sub']; 
+        const userId = req.user.id; 
         return this.authService.logout(userId);
     }
 
@@ -93,4 +93,6 @@ export class AuthController {
     @Get('google')
     @UseGuards(AuthGuard('google')) 
     async googleAuth(@Req() req) { /* this async method 'googleAuth' is empty */ }
+
+    
 }

@@ -2,20 +2,36 @@
 
 import { useState } from "react"
 import { Menu, X, User, Settings, LogOut, ChevronDown } from "lucide-react"
-import { Button } from "@repo/ui/components/ui/button"
 import { bodoni } from "@/app/fonts/fonts"
 import Link from "next/link"
+import { useRouter } from "next/navigation" // 👈 Import Router
+import { logoutAction } from "@/lib/actions/auth" // 👈 Import the action
 
 export const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
+  const router = useRouter() // 👈 Initialize Router
 
   const navLinks = [
     { href: "/dashboard", label: "Dashboard" },
     { href: "/jobs", label: "Jobs" },
-    { href: "/prcing", label: "Pricing" },
+    { href: "/pricing", label: "Pricing" }, // Fixed typo "prcing"
     { href: "/about", label: "About" },
   ]
+
+  // 👇 The Logout Handler
+  const handleLogout = async () => {
+    // 1. Close menus immediately for better UX
+    setIsOpen(false)
+    setIsProfileOpen(false)
+
+    // 2. Call the server action
+    await logoutAction()
+
+    // 3. Force a refresh to clear any cached data and redirect
+    router.refresh()
+    router.push("/auth/signin")
+  }
 
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-stone-200/80 shadow-sm ${bodoni.className}`}>
@@ -69,20 +85,9 @@ export const Navbar = () => {
                     <User className="w-4 h-4 mr-3" />
                     Profile
                   </Link>
-                  <Link
-                    href="/settings"
-                    onClick={() => setIsProfileOpen(false)}
-                    className="flex items-center px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-50 transition-colors"
-                  >
-                    <Settings className="w-4 h-4 mr-3" />
-                    Settings
-                  </Link>
                   <hr className="my-1 border-stone-200/60" />
                   <button
-                    onClick={() => {
-                      setIsProfileOpen(false)
-                      console.log("Logout clicked")
-                    }}
+                    onClick={handleLogout} // 👈 Updated
                     className="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
                   >
                     <LogOut className="w-4 h-4 mr-3" />
@@ -145,10 +150,7 @@ export const Navbar = () => {
               Settings
             </Link>
             <button
-              onClick={() => {
-                setIsOpen(false)
-                console.log("Logout clicked")
-              }}
+              onClick={handleLogout} // 👈 Updated
               className="flex items-center w-full px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-md transition-colors"
             >
               <LogOut className="w-4 h-4 mr-3" />

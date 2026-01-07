@@ -4,6 +4,7 @@ import { RegisterDto } from '@repo/types';
 import * as bcrypt from 'bcrypt';
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
+import { use } from 'passport';
 
 
 @Injectable()
@@ -62,5 +63,18 @@ export class UsersService {
             where: { id: userId },
             data: data,
         });
+    }
+
+    async findByIdPublic(userId:string){
+        return await this.prisma.user.findUnique({
+            where: {id:userId},
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                createdAt: true
+            }
+        },
+    )
     }
 }

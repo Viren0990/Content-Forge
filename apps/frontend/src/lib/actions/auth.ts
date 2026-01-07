@@ -99,3 +99,35 @@ export async function loginUser(data: SigninInput) {
     return { success: false, error: "Connection failed" }
   }
 }
+
+import { redirect } from "next/navigation"
+
+
+export async function logoutAction() {
+  const cookieStore = await cookies()
+  const accessToken = cookieStore.get("session")?.value
+
+  // 1. Call Backend to invalidate refresh token in DB
+  // We don't throw an error if this fails, we just proceed to clear cookies
+  if (accessToken) {
+    try {
+      const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
+      
+      await fetch(`${BACKEND_URL}/auth/logout`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${accessToken}`,
+        },
+      })
+    } catch (error) {
+      console.error("Backend logout failed:", error)
+    }
+  }
+
+  // 2. Delete HttpOnly Cookies (This is the critical part)
+  cookieStore.delete("session")
+  cookieStore.delete("refresh_token")
+
+  // 3. Return success to the client
+  return { success: true }
+}
