@@ -1,4 +1,4 @@
-# Content Forge ⚒️
+# Content Forge 
 
 > *Automated AI Video Repurposing Platform*
 
@@ -8,7 +8,7 @@ Built with a focus on *scalability* and *resilience*, it features a microservice
 
 ---
 
-## 🏗️ System Architecture
+##  System Architecture
 
 The system uses a *Microservices Architecture* with an Event Bus to decouple the API Gateway from the heavy AI processing worker.
 
@@ -34,9 +34,9 @@ The system uses a *Microservices Architecture* with an Event Bus to decouple the
 
 
 
----
 
-## 🚀 Tech Stack
+
+## Tech Stack
 
 ### Frontend (apps/frontend)
 
@@ -64,24 +64,24 @@ The system uses a *Microservices Architecture* with an Event Bus to decouple the
 * *Containerization:* Docker & Docker Compose
 * *Storage:* MinIO (S3 Compatible Object Storage)
 
----
 
-## ✨ Key Features
 
-* *🔒 Enterprise-Grade Auth:* Secure HTTP-Only cookie management with automatic token refreshing via Middleware.
-* *⚡ Direct S3 Uploads:* Capable of handling *1GB+ video files* without stressing the backend server.
-* *🛡️ Resilient Workers:*
+##  Key Features
+
+* * Enterprise-Grade Auth:* Secure HTTP-Only cookie management with automatic token refreshing via Middleware.
+* * Direct S3 Uploads:* Capable of handling *1GB+ video files* without stressing the backend server.
+* * Resilient Workers:*
 * *Prefetch Count:* Prevents worker overload by processing 1 job at a time.
 * *Ack Strategy:* Manual acknowledgement ensures no data loss on crashes.
 * *Timeout Protection:* Uses Promise.race to kill hung AI processes.
 
 
-* *🧹 Auto-Cleanup:* Automatically removes temp files and raw S3 uploads after processing to save storage costs.
-* *📊 Real-Time Status:* Polling mechanism with back-off strategy to update the UI from Uploading -> Processing -> Completed.
+* * Auto-Cleanup:* Automatically removes temp files and raw S3 uploads after processing to save storage costs.
+* * Real-Time Status:* Polling mechanism with back-off strategy to update the UI from Uploading -> Processing -> Completed.
 
----
 
-## 🛠️ Getting Started
+
+##  Getting Started
 
 ### Prerequisites
 
@@ -165,7 +165,7 @@ npm dev
 
 ---
 
-## 🧪 Architecture Decisions (Why I built it this way)
+##  Architecture Decisions (Why I built it this way)
 
 *Why not just upload to the API?*
 Streaming a 1GB file through a Node.js server consumes massive amounts of RAM and blocks the single thread. Using *Presigned URLs* offloads this network strain directly to the Storage Service (MinIO/S3), allowing the API to remain lightweight.
